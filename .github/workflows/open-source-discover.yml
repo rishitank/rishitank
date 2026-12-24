@@ -24,7 +24,7 @@
 #            the ledger still belongs to the same user and lost no items,
 #            copies the scan's facts into the ledger, regenerates the README,
 #            runs the same checks as CI plus a credential scan of everything
-#            model-written, opens the PR and labels it needs-human-review. It
+#            model-written, opens the PR as a draft labelled needs-human-review. It
 #            never merges or arms auto-merge: a person merges.
 #
 # Secrets (both required; see docs/open-source.md):
@@ -445,10 +445,9 @@ jobs:
             echo '~~~~~~~~~~'
           } > pr-body.md
 
-          gh label create needs-human-review --repo "$GITHUB_REPOSITORY" --color B60205 \
-            --description "Automation will not merge this; a person must" --force > /dev/null
-          url="$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
-                  --label needs-human-review \
+          # A draft: neither the account's auto-merge sweep nor anything else can
+          # merge it, even if a later call here fails.
+          url="$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --draft \
                   --title "open source: weekly update $(date -u +%Y-%m-%d)" --body-file pr-body.md)"
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Opened $url" >> "$GITHUB_STEP_SUMMARY"
@@ -461,6 +460,9 @@ jobs:
           VERIFIED: ${{ steps.checks.outputs.verified }}
         run: |
           set -euo pipefail
+          gh label create needs-human-review --repo "$GITHUB_REPOSITORY" --color B60205 \
+            --description "Automation will not merge this; a person must" --force > /dev/null
+          gh pr edit "$URL" --add-label needs-human-review > /dev/null
           verdict="$(jq -r .verdict verdict/verdict.json)"
           if [ "$verdict" != "approve" ]; then
             reason="The independent review asked for a human."
@@ -469,5 +471,5 @@ jobs:
           else
             reason="The review approved it and every claim was verified."
           fi
-          gh pr comment "$URL" --body "$reason A person merges this once the checks pass." > /dev/null
+          gh pr comment "$URL" --body "$reason A person marks it ready and merges it once the checks pass." > /dev/null
           echo "::notice::Left for a person to merge: $reason"
