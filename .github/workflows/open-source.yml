@@ -4,8 +4,8 @@
 #
 # The job is called `ci-gate` on purpose: rishitank/.github's account policy
 # turns the `ci-gate` ruleset on for any public repository that publishes a
-# job with that name, and only arms auto-merge where one exists. So this one
-# job is the CI contract for the profile repository.
+# job with that name. So this one job is the CI contract for the profile
+# repository.
 #
 # Zero dependencies: Node's built-in test runner, fetch and nothing from npm,
 # so there is no lockfile to keep current and nothing to install.

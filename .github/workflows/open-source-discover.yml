@@ -24,8 +24,8 @@
 #            the ledger still belongs to the same user and lost no items,
 #            copies the scan's facts into the ledger, regenerates the README,
 #            runs the same checks as CI plus a credential scan of everything
-#            model-written, opens the PR and either arms auto-merge or labels
-#            it needs-human-review.
+#            model-written, opens the PR and labels it needs-human-review. It
+#            never merges or arms auto-merge: a person merges.
 #
 # Secrets (both required; see docs/open-source.md):
 #   CLAUDE_CODE_OAUTH_TOKEN  from `claude setup-token` (Pro/Max plan)
@@ -450,7 +450,7 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Opened $url" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Arm auto-merge, or ask for a human
+      - name: Leave it for a person to merge
         if: steps.diff.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.OSS_PR_TOKEN }}
@@ -458,32 +458,16 @@ jobs:
           VERIFIED: ${{ steps.checks.outputs.verified }}
         run: |
           set -euo pipefail
+          gh label create needs-human-review --repo "$GITHUB_REPOSITORY" --color B60205 \
+            --description "Automation will not merge this; a person must" --force > /dev/null
+          gh pr edit "$URL" --add-label needs-human-review > /dev/null
           verdict="$(jq -r .verdict verdict/verdict.json)"
-          flag() {
-            gh label create needs-human-review --repo "$GITHUB_REPOSITORY" --color B60205 \
-              --description "Automation will not merge this; a person must" --force > /dev/null
-            gh pr edit "$URL" --add-label needs-human-review > /dev/null
-            gh pr comment "$URL" --body "Not auto-merging: $1" > /dev/null
-            echo "::notice::Flagged for a human: $1"
-          }
-          if [ "$verdict" != "approve" ]; then flag "the independent review asked for a human."; exit 0; fi
-          if [ "$VERIFIED" != "true" ]; then flag "a claim failed verification against GitHub."; exit 0; fi
-
-          # The same fence as rishitank/.github's auto-merge sweep: arm only if
-          # main itself requires an approval AND a CI check other than
-          # CodeRabbit, so GitHub can't merge before both have passed.
-          rules="$(gh api "repos/${GITHUB_REPOSITORY}/rules/branches/main" 2>/dev/null)" || rules='[]'
-          printf '%s' "$rules" | jq -e 'type == "array"' > /dev/null 2>&1 || rules='[]'
-          approvals="$(printf '%s' "$rules" | jq '[.[] | select(.type=="pull_request") | .parameters.required_approving_review_count] | max // 0')"
-          checks="$(printf '%s' "$rules" | jq '[.[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context | select(. != "CodeRabbit")] | length')"
-          if [ "$approvals" -ge 1 ] && [ "$checks" -ge 1 ]; then
-            if gh pr merge "$URL" --auto --squash; then
-              echo "::notice::Auto-merge armed: merges once ci-gate passes and CodeRabbit approves."
-            else
-              gh pr comment "$URL" --body "Approved and verified, but arming auto-merge failed (is \"Allow auto-merge\" on in the repository settings?). Merge by hand once checks pass." > /dev/null
-              echo "::warning::gh pr merge --auto failed; left for a manual merge."
-            fi
+          if [ "$verdict" != "approve" ]; then
+            reason="The independent review asked for a human."
+          elif [ "$VERIFIED" != "true" ]; then
+            reason="A claim failed verification against GitHub."
           else
-            gh pr comment "$URL" --body "Approved by the review and verified, but not armed: \`main\` does not yet require both an approval and a CI check (the account rulesets from rishitank/.github). Merge by hand, or let the auto-merge sweep arm it once those rulesets are in place." > /dev/null
-            echo "::notice::main is not gated (approvals=$approvals, checks=$checks); left for a manual merge."
+            reason="The review approved it and every claim was verified."
           fi
+          gh pr comment "$URL" --body "$reason A person merges this once the checks pass." > /dev/null
+          echo "::notice::Left for a person to merge: $reason"
