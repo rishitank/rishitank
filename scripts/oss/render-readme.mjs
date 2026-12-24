@@ -9,10 +9,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { applySection, readJson, renderSection, validateData } from "./lib.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const root = path.resolve(import.meta.dirname, "../..");
 const dataPath = path.join(root, "data/open-source.json");
 const readmePath = path.join(root, "README.md");
 

@@ -11,7 +11,6 @@
 //   node scripts/oss/gh-read.mjs --discussion OWNER/REPO N    a discussion's chosen answer
 
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { createClient } from "./github.mjs";
 
 // Accept a path only if, after percent-decoding and URL normalisation, it is
@@ -73,7 +72,7 @@ export async function thread(gh, repo, number) {
   };
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename;
 if (isMain) {
   const args = process.argv.slice(2);
   const usage = "usage: gh-read.mjs --thread OWNER/REPO N | [--all] /repos/... | /search/... | --discussion OWNER/REPO N";

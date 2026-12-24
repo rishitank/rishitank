@@ -18,7 +18,6 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { createClient } from "./github.mjs";
 import { ledgerKey, readJson } from "./lib.mjs";
 
@@ -69,9 +68,9 @@ export async function checkWatches(gh, data) {
   return hits;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename;
 if (isMain) {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  const root = path.resolve(import.meta.dirname, "../..");
   const outIdx = process.argv.indexOf("--out");
   const outPath = outIdx === -1 ? path.join(root, "discovery.json") : process.argv[outIdx + 1];
   const ledger = readJson(path.join(root, "data/open-source-ledger.json"));
