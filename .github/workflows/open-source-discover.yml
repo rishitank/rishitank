@@ -445,7 +445,10 @@ jobs:
             echo '~~~~~~~~~~'
           } > pr-body.md
 
+          gh label create needs-human-review --repo "$GITHUB_REPOSITORY" --color B60205 \
+            --description "Automation will not merge this; a person must" --force > /dev/null
           url="$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+                  --label needs-human-review \
                   --title "open source: weekly update $(date -u +%Y-%m-%d)" --body-file pr-body.md)"
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Opened $url" >> "$GITHUB_STEP_SUMMARY"
@@ -458,9 +461,6 @@ jobs:
           VERIFIED: ${{ steps.checks.outputs.verified }}
         run: |
           set -euo pipefail
-          gh label create needs-human-review --repo "$GITHUB_REPOSITORY" --color B60205 \
-            --description "Automation will not merge this; a person must" --force > /dev/null
-          gh pr edit "$URL" --add-label needs-human-review > /dev/null
           verdict="$(jq -r .verdict verdict/verdict.json)"
           if [ "$verdict" != "approve" ]; then
             reason="The independent review asked for a human."
