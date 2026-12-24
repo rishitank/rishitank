@@ -36,8 +36,8 @@ The **Open source** section of this README and the list on
             │  validation and verify-claims; opens a PR    │
             └──────────────┬───────────────────────────────┘
                            ▼
-         ci-gate + CodeRabbit approval → auto-merge (review approved)
-         or label needs-human-review (anything flagged)
+         draft, labelled needs-human-review; a person merges
+         (the comment says whether the review approved)
                            ▼
         README updated on merge; the portfolio picks up the JSON within an hour
 ```
@@ -151,6 +151,6 @@ Security notes:
 - Model-written text goes into the PR description inside a code fence, capped
   in length, so it cannot mention people or close issues.
 
-Auto-merge relies on the account policy in `rishitank/.github` (the
-`review-gate` and `ci-gate` rulesets and "Allow auto-merge"). Until that is in
-place the workflow still opens the PR, just without arming auto-merge.
+The workflow never merges and never arms auto-merge. It opens every pull
+request as a draft and labels it `needs-human-review`, which also tells the account's auto-merge sweep
+(in `rishitank/.github`) to leave it alone.
