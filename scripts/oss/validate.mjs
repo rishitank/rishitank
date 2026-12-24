@@ -12,10 +12,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkLedgerInvariants, findSecrets, readJson, validateData, validateLedger } from "./lib.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const root = path.resolve(import.meta.dirname, "../..");
 const data = readJson(path.join(root, "data/open-source.json"));
 const ledger = readJson(path.join(root, "data/open-source-ledger.json"));
 

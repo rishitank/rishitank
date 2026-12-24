@@ -8,7 +8,6 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { readJson } from "./lib.mjs";
 
 export function syncLedger(ledger, discovery) {
@@ -28,9 +27,9 @@ export function syncLedger(ledger, discovery) {
   return problems;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename;
 if (isMain) {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  const root = path.resolve(import.meta.dirname, "../..");
   const ledgerPath = path.join(root, "data/open-source-ledger.json");
   const ledger = readJson(ledgerPath);
   const problems = syncLedger(ledger, readJson(process.argv[2] ?? path.join(root, "discovery.json")));

@@ -8,7 +8,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 import { checkWatches, computeDiff, searchQuery, toLedgerItem } from "../scripts/oss/discover.mjs";
 import { allowedPath, thread } from "../scripts/oss/gh-read.mjs";
 import { createClient, retryDelay } from "../scripts/oss/github.mjs";
@@ -29,7 +28,7 @@ import {
 import { syncLedger } from "../scripts/oss/sync-ledger.mjs";
 import { checkEvidence, checkLink, containsQuote, referencesIssue, verifyAll } from "../scripts/oss/verify-claims.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.resolve(import.meta.dirname, "..");
 const data = readJson(path.join(root, "data/open-source.json"));
 const ledger = readJson(path.join(root, "data/open-source-ledger.json"));
 
